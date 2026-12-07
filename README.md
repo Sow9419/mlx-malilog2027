@@ -16,7 +16,8 @@ mlx-malilog-expo-2027/
 │   ├── css/
 │   │   └── main.css                        ← Feuille de style (Design System v3 + DELTA REFINEMENTS)
 │   └── js/
-│       └── main.js                         ← Scripts (nav, menu, FAQ, compteurs, …)
+│       ├── main.js                         ← Scripts (nav, menu, FAQ, compteurs, …)
+│       └── gallery.js                      ← Galerie médias (données + visionneuse)
 └── img/
     ├── hero-logistics-corridor.jpg         ← HERO principal — 1440×1080 (328KB)
     ├── strategic-vision.jpg                ← Section Vision — 900×672 (89KB)
@@ -80,6 +81,30 @@ Gardez **exactement le même nom de fichier**, remplacez-le dans le bon dossier.
 | Logo MLX (nav + footer) | `img/logo-mlx-white.png` |
 | Favicon | `img/favicon.png` |
 | Partenaire Fondateur 1 | `img/partners/fondateur-1.png` |
+
+---
+
+## 🎬 GALERIE — AJOUTER PHOTOS ET VIDÉOS
+
+Tout se passe dans **`assets/js/gallery.js`**, en haut du fichier, dans le tableau `MEDIA`.
+
+**Une photo** (fichier dans `img/galerie/`) :
+```js
+{ t: 'p', s: 'img/galerie/photo-01.jpg', w: 1600, h: 1067, c: 'Légende affichée' }
+```
+
+**Une vidéo** (hébergée sur YouTube, en « non répertorié ») :
+```js
+{ t: 'v', y: 'ID_YOUTUBE', s: 'img/galerie/video-01.jpg', w: 1280, h: 720,
+  c: 'Titre de la vidéo', d: '04:12' }
+```
+- `y` : l'identifiant YouTube, c'est-à-dire la partie après `youtu.be/` ou `v=`.
+- `s` : la vignette affichée dans la grille (laisser `''` en attendant).
+- L'ordre du tableau = l'ordre d'affichage. Les compteurs et les filtres se mettent à jour seuls.
+
+> **Poids** : compresser les photos en JPEG/WebP ≤ 1600 px de large (~150 Ko) avant de les déposer.
+> **Vidéos** : ne jamais les héberger sur le serveur — YouTube absorbe la bande passante (l'iframe
+> ne se charge qu'au clic).
 
 ---
 

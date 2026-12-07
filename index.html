@@ -36,7 +36,7 @@
     href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,700..800;1,62..125,700..800&family=Playfair+Display:ital,wght@0,700;1,500&display=swap"
     rel="stylesheet">
   <!-- STYLES : feuille de style externalisée (Design System v3 + DELTA REFINEMENTS) -->
-  <link rel="stylesheet" href="assets/css/main.css?v=20261128">
+  <link rel="stylesheet" href="assets/css/main.css?v=20261207">
   <!-- SCHEMA.ORG : données structurées événement (SEO rich results) -->
   <script type="application/ld+json">
 {
@@ -87,7 +87,7 @@
       </a>
       <nav class="nlinks" aria-label="Navigation principale">
         <a href="#pq">Vision</a><a href="#secteurs">Secteurs</a>
-        <a href="#partenaires">Partenaires</a><a href="#contact">Contact</a>
+        <a href="#partenaires">Partenaires</a><a href="#galerie">Galerie</a><a href="#contact">Contact</a>
         <a href="#contact" class="btn bo" style="padding:.6rem 1.375rem;font-size:.75rem">Devenir partenaire <svg
             viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M3 8h10M9 4l4 4-4 4" />
@@ -100,6 +100,7 @@
   <div class="mob" id="mob" role="dialog" aria-modal="true" aria-label="Menu navigation">
     <a href="#pq" onclick="cm()">Vision</a><a href="#secteurs" onclick="cm()">Secteurs</a>
     <a href="#partenaires" onclick="cm()">Partenaires</a>
+    <a href="#galerie" onclick="cm()">Galerie</a>
     <a href="#contact" onclick="cm()">Contact</a>
     <a href="#contact" class="btn bo" onclick="cm()">Devenir partenaire</a>
   </div>
@@ -691,6 +692,60 @@
   <div class="galt R"><div class="galh"><div class="galline"></div><div class="galn">Partenaires Médias & Techniques</div><div class="galline"></div></div><div class="logos"><div class="lsl" onclick="go('contact')" title="Partenaire Média/Institutionnel 1"><img src="img/partners/media-1.png" alt="Partenaire Média 1" loading="lazy" style="max-height:38px;max-width:130px;object-fit:contain" onerror="this.parentElement.innerHTML='<span class=\"lslt\">À venir</span>'"></div><div class="lsl" onclick="go('contact')" title="Partenaire Média/Institutionnel 2"><img src="img/partners/media-2.png" alt="Partenaire Média 2" loading="lazy" style="max-height:38px;max-width:130px;object-fit:contain" onerror="this.parentElement.innerHTML='<span class=\"lslt\">À venir</span>'"></div><div class="lsl" onclick="go('contact')" title="Partenaire Média/Institutionnel 3"><img src="img/partners/media-3.png" alt="Partenaire Média 3" loading="lazy" style="max-height:38px;max-width:130px;object-fit:contain" onerror="this.parentElement.innerHTML='<span class=\"lslt\">À venir</span>'"></div><div class="lsl" onclick="go('contact')" title="Partenaire Média/Institutionnel 4"><img src="img/partners/media-4.png" alt="Partenaire Média 4" loading="lazy" style="max-height:38px;max-width:130px;object-fit:contain" onerror="this.parentElement.innerHTML='<span class=\"lslt\">À venir</span>'"></div><div class="lsl" onclick="go('contact')" title="Partenaire Média/Institutionnel 5"><img src="img/partners/media-5.png" alt="Partenaire Média 5" loading="lazy" style="max-height:38px;max-width:130px;object-fit:contain" onerror="this.parentElement.innerHTML='<span class=\"lslt\">À venir</span>'"></div><div class="lsl" onclick="go('contact')" title="Partenaire Média/Institutionnel 6"><img src="img/partners/media-6.png" alt="Partenaire Média 6" loading="lazy" style="max-height:38px;max-width:130px;object-fit:contain" onerror="this.parentElement.innerHTML='<span class=\"lslt\">À venir</span>'"></div></div></div>
 </div></section> -->
 
+    <!-- GALERIE MÉDIAS -->
+    <section id="galerie" class="gx" aria-labelledby="gx-title">
+      <div class="gx-bg" aria-hidden="true"></div>
+      <div class="W">
+        <div class="gxh R">
+          <div>
+            <div class="eye gx-eye">Conférence de lancement · Bamako</div>
+            <h2 class="H2w" id="gx-title">Le salon a déjà<br>commencé.</h2>
+          </div>
+          <div class="gx-meta">
+            <div class="gx-stat"><b data-gx-count="p">0</b><span>photographies</span></div>
+            <div class="gx-stat"><b data-gx-count="v">0</b><span>vidéos</span></div>
+            <div class="gx-stat"><b>2026</b><span>Bamako · Mali</span></div>
+          </div>
+        </div>
+
+        <div class="gx-bar R d1">
+          <div class="gx-tabs" role="group" aria-label="Filtrer les médias">
+            <button type="button" class="gx-tab on" data-gx-filter="all" aria-pressed="true">Tout <i></i></button>
+            <button type="button" class="gx-tab" data-gx-filter="p" aria-pressed="false">Photos <i></i></button>
+            <button type="button" class="gx-tab" data-gx-filter="v" aria-pressed="false">Vidéos <i></i></button>
+          </div>
+          <div class="gx-hint">Cliquez pour agrandir</div>
+        </div>
+
+        <div class="gx-grid" id="gxGrid"></div>
+        <p class="gx-empty" id="gxEmpty" hidden>Aucun média dans cette catégorie.</p>
+        <div class="gx-more"><button type="button" class="btn gx-btn" id="gxMore">Charger plus</button></div>
+      </div>
+    </section>
+
+    <!-- Visionneuse galerie -->
+    <div class="gx-lb" id="gxLb" role="dialog" aria-modal="true" aria-label="Visionneuse de médias" hidden>
+      <div class="gx-num" id="gxNum" aria-live="polite">1 / 1</div>
+      <button type="button" class="gx-x" id="gxClose" aria-label="Fermer la visionneuse">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <button type="button" class="gx-arr gx-prev" id="gxPrev" aria-label="Média précédent">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+      <button type="button" class="gx-arr gx-next" id="gxNext" aria-label="Média suivant">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
+      <div class="gx-stage" id="gxStage"></div>
+      <div class="gx-cap" id="gxCap"></div>
+      <div class="gx-thumbs" id="gxThumbs"></div>
+    </div>
+
     <!-- BAMAKO -->
     <section id="bamako" aria-labelledby="bam-title" class="S">
       <div class="bamakobg"></div>
@@ -1223,6 +1278,7 @@
             <a href="#pq">Vision &amp; Enjeux</a>
             <a href="#strategie">Stratégie nationale</a>
             <a href="#secteurs">Secteurs représentés</a>
+            <a href="#galerie">Galerie du lancement</a>
             <a href="#experience">L'expérience Malilog</a>
           </nav>
         </div>
@@ -1271,6 +1327,7 @@
 
   <!-- SCRIPTS : comportements externalisés (assets/js/main.js) -->
   <script src="assets/js/main.js?v=20261025"></script>
+  <script src="assets/js/gallery.js?v=20261207"></script>
 
 </body>
 
