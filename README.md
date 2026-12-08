@@ -93,18 +93,32 @@ Tout se passe dans **`assets/js/gallery.js`**, en haut du fichier, dans le table
 { t: 'p', s: 'img/galerie/photo-01.jpg', w: 1600, h: 1067, c: 'Légende affichée' }
 ```
 
-**Une vidéo** (hébergée sur YouTube, en « non répertorié ») :
+**Une vidéo** — YouTube (gratuit, illimité) :
 ```js
 { t: 'v', y: 'ID_YOUTUBE', s: 'img/galerie/video-01.jpg', w: 1280, h: 720,
   c: 'Titre de la vidéo', d: '04:12' }
 ```
-- `y` : l'identifiant YouTube, c'est-à-dire la partie après `youtu.be/` ou `v=`.
-- `s` : la vignette affichée dans la grille (laisser `''` en attendant).
+
+**Une vidéo** — Vimeo (lecteur premium, sans publicité) :
+```js
+{ t: 'v', vi: 'ID_VIMEO', s: 'img/galerie/video-01.jpg', w: 1280, h: 720,
+  c: 'Titre de la vidéo', d: '04:12' }
+```
+- `y` : identifiant YouTube (partie après `youtu.be/` ou `v=`).
+- `vi` : identifiant Vimeo (le nombre dans `vimeo.com/123456789`).
+- `s` : vignette affichée dans la grille (laisser `''` en attendant).
 - L'ordre du tableau = l'ordre d'affichage. Les compteurs et les filtres se mettent à jour seuls.
 
 > **Poids** : compresser les photos en JPEG/WebP ≤ 1600 px de large (~150 Ko) avant de les déposer.
-> **Vidéos** : ne jamais les héberger sur le serveur — YouTube absorbe la bande passante (l'iframe
-> ne se charge qu'au clic).
+> **Vidéos** : ne jamais les héberger sur le serveur. L'iframe ne se charge qu'au clic.
+> **Vimeo gratuit** : 3 Go seulement pour les vidéos intégrées au site. Pour 10–20 vidéos,
+> prévoir le plan Creator (50 Go) ou rester sur YouTube.
+
+| Plateforme | Gratuit | Intégration site | Publicité |
+|---|---|---|---|
+| YouTube (non répertorié) | Illimité | Oui | Bandeau YouTube, vidéos suggérées |
+| Vimeo Free | 3 Go intégrables, 1 To/mois de trafic | Oui | Aucune |
+| Vimeo Creator | 50 Go intégrables | Oui | Aucune, logo masquable |
 
 ---
 

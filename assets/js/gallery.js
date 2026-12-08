@@ -5,11 +5,14 @@
    POUR AJOUTER UN MÉDIA : compléter le tableau MEDIA ci-dessous.
 
    Photo :  { t:'p', s:'img/galerie/photo-01.jpg', w:1600, h:1067, c:'Légende' }
-   Vidéo :  { t:'v', y:'ID_YOUTUBE', s:'img/galerie/video-01.jpg',
-              w:1280, h:720, c:'Titre', d:'04:12' }
+   Vidéo YouTube : { t:'v', y:'ID_YOUTUBE', s:'img/galerie/video-01.jpg',
+                     w:1280, h:720, c:'Titre', d:'04:12' }
+   Vidéo Vimeo :   { t:'v', vi:'ID_VIMEO', s:'img/galerie/video-01.jpg',
+                     w:1280, h:720, c:'Titre', d:'04:12' }
 
-   - y : identifiant YouTube (la partie après youtu.be/ ou v=).
-         Laisser '' tant que la vidéo n'est pas en ligne.
+   - y  : identifiant YouTube (la partie après youtu.be/ ou v=).
+   - vi : identifiant Vimeo (le nombre dans vimeo.com/123456789).
+          Utiliser l'un ou l'autre, pas les deux.
    - s : vignette affichée dans la grille (photo ou image de la vidéo).
    - w / h : dimensions réelles de l'image (évite les sauts de mise en page).
    - c : légende.   d : durée affichée sur la vignette vidéo.
@@ -205,11 +208,18 @@
     var c = esc(m.c);
 
     if (m.t === 'v') {
-      if (m.y) {
-        stage.innerHTML = '<div class="gx-ratio"><iframe'
-          + ' src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(m.y)
-          + '?autoplay=1&rel=0&playsinline=1"'
-          + ' title="' + c + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"'
+      var src = '';
+      if (m.vi) {
+        src = 'https://player.vimeo.com/video/' + encodeURIComponent(m.vi)
+          + '?autoplay=1&title=0&byline=0&portrait=0';
+      } else if (m.y) {
+        src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(m.y)
+          + '?autoplay=1&rel=0&playsinline=1';
+      }
+      if (src) {
+        stage.innerHTML = '<div class="gx-ratio"><iframe src="' + src + '"'
+          + ' title="' + c + '"'
+          + ' allow="autoplay; encrypted-media; picture-in-picture; fullscreen"'
           + ' allowfullscreen></iframe></div>';
       } else {
         stage.innerHTML = '<div class="gx-ratio gx-noif">'
