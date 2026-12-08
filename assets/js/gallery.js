@@ -5,14 +5,17 @@
    POUR AJOUTER UN MÉDIA : compléter le tableau MEDIA ci-dessous.
 
    Photo :  { t:'p', s:'img/galerie/photo-01.jpg', w:1600, h:1067, c:'Légende' }
-   Vidéo YouTube : { t:'v', y:'ID_YOUTUBE', s:'img/galerie/video-01.jpg',
+   Vidéo MP4 :     { t:'v', f:'img/galerie/video-01.mp4', s:'img/galerie/video-01.jpg',
                      w:1280, h:720, c:'Titre', d:'04:12' }
    Vidéo Vimeo :   { t:'v', vi:'ID_VIMEO', s:'img/galerie/video-01.jpg',
                      w:1280, h:720, c:'Titre', d:'04:12' }
+   Vidéo YouTube : { t:'v', y:'ID_YOUTUBE', s:'img/galerie/video-01.jpg',
+                     w:1280, h:720, c:'Titre', d:'04:12' }
 
-   - y  : identifiant YouTube (la partie après youtu.be/ ou v=).
+   - f  : chemin du fichier MP4 (lecteur natif, aucune marque, aucun tiers).
    - vi : identifiant Vimeo (le nombre dans vimeo.com/123456789).
-          Utiliser l'un ou l'autre, pas les deux.
+   - y  : identifiant YouTube (la partie après youtu.be/ ou v=).
+          Un seul des trois. Priorité : f > vi > y.
    - s : vignette affichée dans la grille (photo ou image de la vidéo).
    - w / h : dimensions réelles de l'image (évite les sauts de mise en page).
    - c : légende.   d : durée affichée sur la vignette vidéo.
@@ -208,25 +211,37 @@
     var c = esc(m.c);
 
     if (m.t === 'v') {
-      var src = '';
-      if (m.vi) {
-        src = 'https://player.vimeo.com/video/' + encodeURIComponent(m.vi)
-          + '?autoplay=1&title=0&byline=0&portrait=0';
-      } else if (m.y) {
-        src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(m.y)
-          + '?autoplay=1&rel=0&playsinline=1';
-      }
-      if (src) {
-        stage.innerHTML = '<div class="gx-ratio"><iframe src="' + src + '"'
-          + ' title="' + c + '"'
-          + ' allow="autoplay; encrypted-media; picture-in-picture; fullscreen"'
-          + ' allowfullscreen></iframe></div>';
+      var html = '', src = '';
+      if (m.f) {
+        /* Lecteur natif : fichier MP4 servi par le site (aucune marque). */
+        html = '<div class="gx-ratio"><video controls autoplay playsinline'
+          + ' preload="metadata"'
+          + (m.s ? ' poster="' + esc(m.s) + '"' : '')
+          + ' aria-label="' + c + '">'
+          + '<source src="' + esc(m.f) + '" type="video/mp4">'
+          + 'Votre navigateur ne peut pas lire cette vidéo.'
+          + '</video></div>';
       } else {
-        stage.innerHTML = '<div class="gx-ratio gx-noif">'
-          + (m.s ? '<img src="' + esc(m.s) + '" alt="">' : '')
-          + '<div class="gx-soon"><b>Vidéo à venir</b>'
-          + '<span>Le lecteur s\'affichera ici dès la mise en ligne.</span></div></div>';
+        if (m.vi) {
+          src = 'https://player.vimeo.com/video/' + encodeURIComponent(m.vi)
+            + '?autoplay=1&title=0&byline=0&portrait=0';
+        } else if (m.y) {
+          src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(m.y)
+            + '?autoplay=1&rel=0&playsinline=1';
+        }
+        if (src) {
+          html = '<div class="gx-ratio"><iframe src="' + src + '"'
+            + ' title="' + c + '"'
+            + ' allow="autoplay; encrypted-media; picture-in-picture; fullscreen"'
+            + ' allowfullscreen></iframe></div>';
+        } else {
+          html = '<div class="gx-ratio gx-noif">'
+            + (m.s ? '<img src="' + esc(m.s) + '" alt="">' : '')
+            + '<div class="gx-soon"><b>Vidéo à venir</b>'
+            + '<span>Le lecteur s\'affichera ici dès la mise en ligne.</span></div></div>';
+        }
       }
+      stage.innerHTML = html;
     } else {
       stage.innerHTML = '<img src="' + esc(m.s) + '" alt="' + c + '">';
     }

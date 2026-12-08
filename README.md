@@ -93,9 +93,9 @@ Tout se passe dans **`assets/js/gallery.js`**, en haut du fichier, dans le table
 { t: 'p', s: 'img/galerie/photo-01.jpg', w: 1600, h: 1067, c: 'Légende affichée' }
 ```
 
-**Une vidéo** — YouTube (gratuit, illimité) :
+**Une vidéo** — MP4 hébergé (lecteur natif, **aucune marque**) :
 ```js
-{ t: 'v', y: 'ID_YOUTUBE', s: 'img/galerie/video-01.jpg', w: 1280, h: 720,
+{ t: 'v', f: 'img/galerie/video-01.mp4', s: 'img/galerie/video-01.jpg', w: 1280, h: 720,
   c: 'Titre de la vidéo', d: '04:12' }
 ```
 
@@ -104,21 +104,38 @@ Tout se passe dans **`assets/js/gallery.js`**, en haut du fichier, dans le table
 { t: 'v', vi: 'ID_VIMEO', s: 'img/galerie/video-01.jpg', w: 1280, h: 720,
   c: 'Titre de la vidéo', d: '04:12' }
 ```
-- `y` : identifiant YouTube (partie après `youtu.be/` ou `v=`).
+
+**Une vidéo** — YouTube (gratuit, illimité, mais logo et suggestions visibles) :
+```js
+{ t: 'v', y: 'ID_YOUTUBE', s: 'img/galerie/video-01.jpg', w: 1280, h: 720,
+  c: 'Titre de la vidéo', d: '04:12' }
+```
+- `f` : chemin du fichier MP4 servi par le site.
 - `vi` : identifiant Vimeo (le nombre dans `vimeo.com/123456789`).
+- `y` : identifiant YouTube (partie après `youtu.be/` ou `v=`).
 - `s` : vignette affichée dans la grille (laisser `''` en attendant).
+- Un seul des trois. Priorité : `f` > `vi` > `y`.
 - L'ordre du tableau = l'ordre d'affichage. Les compteurs et les filtres se mettent à jour seuls.
 
 > **Poids** : compresser les photos en JPEG/WebP ≤ 1600 px de large (~150 Ko) avant de les déposer.
-> **Vidéos** : ne jamais les héberger sur le serveur. L'iframe ne se charge qu'au clic.
+> **Vidéos MP4** : 720p H.264 + AAC, ~1,2 Mb/s (≈ 55 Mo pour 6 min). Lire la vidéo ne
+> charge rien avant le clic ; la grille n'affiche que la vignette `s`.
+> **Encodage** (ffmpeg, une commande par fichier) :
+> ```
+> ffmpeg -i source.mov -vf scale=-2:720 -c:v libx264 -crf 24 -preset slow \
+>   -profile:v main -movflags +faststart -c:a aac -b:a 96k video-01.mp4
+> ```
 > **Vimeo gratuit** : 3 Go seulement pour les vidéos intégrées au site. Pour 10–20 vidéos,
-> prévoir le plan Creator (50 Go) ou rester sur YouTube.
+> prévoir le plan Creator (50 Go).
 
-| Plateforme | Gratuit | Intégration site | Publicité |
+| Plateforme | Gratuit | Marque affichée | Pour 10–20 vidéos |
 |---|---|---|---|
-| YouTube (non répertorié) | Illimité | Oui | Bandeau YouTube, vidéos suggérées |
-| Vimeo Free | 3 Go intégrables, 1 To/mois de trafic | Oui | Aucune |
-| Vimeo Creator | 50 Go intégrables | Oui | Aucune, logo masquable |
+| **MP4 sur le site** | oui (stockage + trafic du serveur) | **aucune** | oui si disque/trafic suffisants |
+| Cloudflare R2 | 10 Go stockés, trafic sortant offert | aucune | à partir de ~1 Go, sans frais |
+| Cloudflare Stream | ~0,30 $/mois pour 60 min stockées | aucune | ~1 $/mois, très confortable |
+| Vimeo Free | 3 Go intégrables seulement | logo Vimeo | non |
+| Vimeo Creator | payant | logo masquable | oui |
+| YouTube (non répertorié) | illimité | logo + vidéos suggérées | oui, mais marque imposée |
 
 ---
 
