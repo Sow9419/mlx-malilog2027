@@ -36,7 +36,7 @@
     href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,700..800;1,62..125,700..800&family=Playfair+Display:ital,wght@0,700;1,500&display=swap"
     rel="stylesheet">
   <!-- STYLES : feuille de style externalisée (Design System v3 + DELTA REFINEMENTS) -->
-  <link rel="stylesheet" href="assets/css/main.css?v=20261208">
+  <link rel="stylesheet" href="assets/css/main.css?v=20261209">
   <!-- SCHEMA.ORG : données structurées événement (SEO rich results) -->
   <script type="application/ld+json">
 {
@@ -692,7 +692,7 @@
   <div class="galt R"><div class="galh"><div class="galline"></div><div class="galn">Partenaires Médias & Techniques</div><div class="galline"></div></div><div class="logos"><div class="lsl" onclick="go('contact')" title="Partenaire Média/Institutionnel 1"><img src="img/partners/media-1.png" alt="Partenaire Média 1" loading="lazy" style="max-height:38px;max-width:130px;object-fit:contain" onerror="this.parentElement.innerHTML='<span class=\"lslt\">À venir</span>'"></div><div class="lsl" onclick="go('contact')" title="Partenaire Média/Institutionnel 2"><img src="img/partners/media-2.png" alt="Partenaire Média 2" loading="lazy" style="max-height:38px;max-width:130px;object-fit:contain" onerror="this.parentElement.innerHTML='<span class=\"lslt\">À venir</span>'"></div><div class="lsl" onclick="go('contact')" title="Partenaire Média/Institutionnel 3"><img src="img/partners/media-3.png" alt="Partenaire Média 3" loading="lazy" style="max-height:38px;max-width:130px;object-fit:contain" onerror="this.parentElement.innerHTML='<span class=\"lslt\">À venir</span>'"></div><div class="lsl" onclick="go('contact')" title="Partenaire Média/Institutionnel 4"><img src="img/partners/media-4.png" alt="Partenaire Média 4" loading="lazy" style="max-height:38px;max-width:130px;object-fit:contain" onerror="this.parentElement.innerHTML='<span class=\"lslt\">À venir</span>'"></div><div class="lsl" onclick="go('contact')" title="Partenaire Média/Institutionnel 5"><img src="img/partners/media-5.png" alt="Partenaire Média 5" loading="lazy" style="max-height:38px;max-width:130px;object-fit:contain" onerror="this.parentElement.innerHTML='<span class=\"lslt\">À venir</span>'"></div><div class="lsl" onclick="go('contact')" title="Partenaire Média/Institutionnel 6"><img src="img/partners/media-6.png" alt="Partenaire Média 6" loading="lazy" style="max-height:38px;max-width:130px;object-fit:contain" onerror="this.parentElement.innerHTML='<span class=\"lslt\">À venir</span>'"></div></div></div>
 </div></section> -->
 
-    <!-- GALERIE MÉDIAS -->
+    <!-- GALERIE MÉDIAS — hélice (photos) + anneau (vidéos) -->
     <section id="galerie" class="gx" aria-labelledby="gx-title">
       <div class="gx-bg" aria-hidden="true"></div>
       <div class="W">
@@ -707,19 +707,56 @@
             <div class="gx-stat"><b>2026</b><span>Bamako · Mali</span></div>
           </div>
         </div>
+      </div>
 
-        <div class="gx-bar R d1">
-          <div class="gx-tabs" role="group" aria-label="Filtrer les médias">
-            <button type="button" class="gx-tab on" data-gx-filter="all" aria-pressed="true">Tout <i></i></button>
-            <button type="button" class="gx-tab" data-gx-filter="p" aria-pressed="false">Photos <i></i></button>
-            <button type="button" class="gx-tab" data-gx-filter="v" aria-pressed="false">Vidéos <i></i></button>
+      <!-- PHOTOGRAPHIES · HÉLICE -->
+      <div class="gxblk gxhx R d1">
+        <div class="W gxblk-h">
+          <div class="gx-lab"><i></i><span>Photographies</span></div>
+          <div class="gx-ctrl">
+            <button type="button" class="gx-arrow" id="gxPrevP" aria-label="Photo précédente">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+            <span class="gx-count" id="gxNumP">01 / 01</span>
+            <button type="button" class="gx-arrow" id="gxNextP" aria-label="Photo suivante">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
           </div>
-          <div class="gx-hint">Cliquez pour agrandir</div>
         </div>
+        <div class="gx-helix" id="gxHelix" tabindex="0" role="group"
+          aria-label="Photographies de la conférence. Glissez ou utilisez les flèches du clavier.">
+          <div class="gx-helix-in" id="gxHelixIn"></div>
+        </div>
+        <div class="W"><p class="gx-tip">Glissez pour faire tourner · cliquez pour agrandir</p></div>
+      </div>
 
-        <div class="gx-grid" id="gxGrid"></div>
-        <p class="gx-empty" id="gxEmpty" hidden>Aucun média dans cette catégorie.</p>
-        <div class="gx-more"><button type="button" class="btn gx-btn" id="gxMore">Charger plus</button></div>
+      <!-- VIDÉOS · ANNEAU -->
+      <div class="gxblk gxrg R d2">
+        <div class="W gxblk-h">
+          <div class="gx-lab"><i></i><span>Vidéos</span></div>
+          <div class="gx-ctrl">
+            <button type="button" class="gx-arrow" id="gxPrevV" aria-label="Vidéo précédente">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+            <span class="gx-count" id="gxNumV">01 / 01</span>
+            <button type="button" class="gx-arrow" id="gxNextV" aria-label="Vidéo suivante">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="gx-ring" id="gxRing" tabindex="0" role="group"
+          aria-label="Vidéos de la conférence. Tournez l'anneau ou utilisez les flèches du clavier.">
+          <div class="gx-ring-in" id="gxRingIn"></div>
+        </div>
+        <div class="W"><p class="gx-tip">Tournez l'anneau · cliquez pour lire</p></div>
       </div>
     </section>
 
@@ -742,7 +779,6 @@
         </svg>
       </button>
       <div class="gx-stage" id="gxStage"></div>
-      <div class="gx-cap" id="gxCap"></div>
       <div class="gx-thumbs" id="gxThumbs"></div>
     </div>
 
@@ -1327,7 +1363,7 @@
 
   <!-- SCRIPTS : comportements externalisés (assets/js/main.js) -->
   <script src="assets/js/main.js?v=20261025"></script>
-  <script src="assets/js/gallery.js?v=20261208"></script>
+  <script src="assets/js/gallery.js?v=20261209"></script>
 
 </body>
 

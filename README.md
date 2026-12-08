@@ -86,40 +86,49 @@ Gardez **exactement le même nom de fichier**, remplacez-le dans le bon dossier.
 
 ## 🎬 GALERIE — AJOUTER PHOTOS ET VIDÉOS
 
+La galerie a deux mises en scène, sans titre ni légende :
+
+- **Photographies → hélice 3D.** Les images tournent autour d'un axe vertical ; on fait
+  glisser pour faire tourner, on clique pour agrandir.
+- **Vidéos → anneau 3D.** Les vignettes forment un cercle ; on le fait tourner, on clique
+  pour lire la vidéo en plein écran.
+
 Tout se passe dans **`assets/js/gallery.js`**, en haut du fichier, dans le tableau `MEDIA`.
+L'ordre du tableau = l'ordre d'apparition dans chaque galerie.
 
 **Une photo** (fichier dans `img/galerie/`) :
 ```js
-{ t: 'p', s: 'img/galerie/photo-01.jpg', w: 1600, h: 1067, c: 'Légende affichée' }
+{ t: 'p', s: 'img/galerie/photo-01.jpg' }
 ```
 
 **Une vidéo** — MP4 hébergé (lecteur natif, **aucune marque**) :
 ```js
-{ t: 'v', f: 'img/galerie/video-01.mp4', s: 'img/galerie/video-01.jpg', w: 1280, h: 720,
-  c: 'Titre de la vidéo', d: '04:12' }
+{ t: 'v', f: 'img/galerie/video-01.mp4', s: 'img/galerie/video-01.jpg', d: '04:12' }
 ```
 
 **Une vidéo** — Vimeo (lecteur premium, sans publicité) :
 ```js
-{ t: 'v', vi: 'ID_VIMEO', s: 'img/galerie/video-01.jpg', w: 1280, h: 720,
-  c: 'Titre de la vidéo', d: '04:12' }
+{ t: 'v', vi: 'ID_VIMEO', s: 'img/galerie/video-01.jpg', d: '04:12' }
 ```
 
 **Une vidéo** — YouTube (gratuit, illimité, mais logo et suggestions visibles) :
 ```js
-{ t: 'v', y: 'ID_YOUTUBE', s: 'img/galerie/video-01.jpg', w: 1280, h: 720,
-  c: 'Titre de la vidéo', d: '04:12' }
+{ t: 'v', y: 'ID_YOUTUBE', s: 'img/galerie/video-01.jpg', d: '04:12' }
 ```
+- `s` : la photo, ou la vignette de la vidéo. C'est le seul visuel affiché.
 - `f` : chemin du fichier MP4 servi par le site.
 - `vi` : identifiant Vimeo (le nombre dans `vimeo.com/123456789`).
 - `y` : identifiant YouTube (partie après `youtu.be/` ou `v=`).
-- `s` : vignette affichée dans la grille (laisser `''` en attendant).
 - Un seul des trois. Priorité : `f` > `vi` > `y`.
-- L'ordre du tableau = l'ordre d'affichage. Les compteurs et les filtres se mettent à jour seuls.
+- `d` : durée affichée sur la vignette (facultatif).
+- `c` : description pour l'accessibilité uniquement (facultatif, jamais affichée).
 
-> **Poids** : compresser les photos en JPEG/WebP ≤ 1600 px de large (~150 Ko) avant de les déposer.
-> **Vidéos MP4** : 720p H.264 + AAC, ~1,2 Mb/s (≈ 55 Mo pour 6 min). Lire la vidéo ne
-> charge rien avant le clic ; la grille n'affiche que la vignette `s`.
+> **Photos** : JPEG/WebP ≤ 1600 px de large, ~150 Ko. Les cartes sont recadrées en 4:3 ;
+> prévoir un cadrage central.
+> **Vignettes vidéo** : même poids qu'une photo (16:9 conseillé). Sans vignette, l'anneau
+> affiche une tuile « À venir ».
+> **Vidéos MP4** : 720p H.264 + AAC, ~1,2 Mb/s (≈ 55 Mo pour 6 min). Rien n'est téléchargé
+> avant le clic : l'anneau n'affiche que la vignette `s`.
 > **Encodage** (ffmpeg, une commande par fichier) :
 > ```
 > ffmpeg -i source.mov -vf scale=-2:720 -c:v libx264 -crf 24 -preset slow \
@@ -127,6 +136,17 @@ Tout se passe dans **`assets/js/gallery.js`**, en haut du fichier, dans le table
 > ```
 > **Vimeo gratuit** : 3 Go seulement pour les vidéos intégrées au site. Pour 10–20 vidéos,
 > prévoir le plan Creator (50 Go).
+
+### Bande passante — ce qu'il faut savoir
+
+| Poste | Poids | Chargé quand ? |
+|---|---|---|
+| Photos | ~150 Ko × 20 = **3 Mo** | à l'ouverture de la section |
+| Vignettes vidéo | ~60 Ko × 20 = **1,2 Mo** | à l'ouverture de la section |
+| Une vidéo MP4 | ~30 Mo (3 min en 720p) | **seulement au clic**, une à la fois |
+
+Une visite complète de la galerie sans lire de vidéo ≈ **4 Mo**. Chaque lecture de vidéo
+ajoute ~30 Mo. Pour 10–20 clips, l'ensemble des fichiers pèse 0,5 à 1 Go.
 
 | Plateforme | Gratuit | Marque affichée | Pour 10–20 vidéos |
 |---|---|---|---|
