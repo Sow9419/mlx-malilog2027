@@ -11,13 +11,17 @@
 ```
 mlx-malilog-expo-2027/
 ├── index.html                              ← Page principale (HTML structuré & commenté)
+├── galerie.html                            ← Page galerie complète (mosaïque + rail vidéos)
 ├── README.md                               ← Ce fichier
 ├── assets/
 │   ├── css/
-│   │   └── main.css                        ← Feuille de style (Design System v3 + DELTA REFINEMENTS)
+│   │   ├── main.css                        ← Feuille de style (Design System v3 + DELTA REFINEMENTS)
+│   │   └── galerie.css                     ← Styles propres à la page galerie
 │   └── js/
 │       ├── main.js                         ← Scripts (nav, menu, FAQ, compteurs, …)
-│       └── gallery.js                      ← Galerie médias (données + visionneuse)
+│       ├── media.js                        ← Catalogue unique des photos et vidéos (MLX_MEDIA)
+│       ├── gallery.js                      ← Galerie d'accueil (hélice + anneau + visionneuse)
+│       └── galerie-page.js                 ← Page galerie (mosaïque + rail + visionneuse)
 └── img/
     ├── hero-logistics-corridor.jpg         ← HERO principal — 1440×1080 (328KB)
     ├── strategic-vision.jpg                ← Section Vision — 900×672 (89KB)
@@ -50,8 +54,11 @@ Depuis la refactorisation, le code est divisé en 3 fichiers pour plus de mainte
 | Fichier | Rôle | Sections commentées |
 |---|---|---|
 | `index.html` | Structure & contenu | 5 blocs `<head>` + 16 sections `<body>` + footer |
+| `galerie.html` | Page galerie complète | bandeau, mosaïque photos, rail vidéos, visionneuse |
 | `assets/css/main.css` | Styles (Design System v3 + DELTA REFINEMENTS) | 29 sections (tokens, layout, nav, hero, responsive, …) |
+| `assets/css/galerie.css` | Styles de la page galerie | bandeau, mosaïque, rail, pied de page |
 | `assets/js/main.js` | Comportements | 10 modules (nav scroll, menu mobile, smooth scroll, reveal, compteurs, FAQ, lazy-load, newsletters, …) |
+| `assets/js/media.js` | Catalogue des médias | `MLX_MEDIA` (photos + vidéos), partagé par les deux pages |
 
 > **Note** : les images de fond définies dans `main.css` utilisent le chemin `../../img/…` (relatif au fichier CSS). Ne pas les re-renommer `img/…` sous peine de casser le rendu.
 
@@ -86,76 +93,78 @@ Gardez **exactement le même nom de fichier**, remplacez-le dans le bon dossier.
 
 ## 🎬 GALERIE — AJOUTER PHOTOS ET VIDÉOS
 
-La galerie a deux mises en scène, sans titre ni légende :
+La galerie a deux mises en scène sur l'accueil :
 
 - **Photographies → hélice 3D.** Les images tournent autour d'un axe vertical ; on fait
-  glisser pour faire tourner, on clique pour agrandir.
+  glisser pour faire tourner, on clique pour agrandir. L'hélice **défile toute seule**
+  (une carte toutes les ~4 s) et se met en pause dès qu'on la touche, la survole ou
+  utilise le clavier.
 - **Vidéos → anneau 3D.** Les vignettes forment un cercle ; on le fait tourner, on clique
   pour lire la vidéo en plein écran.
 
-Tout se passe dans **`assets/js/gallery.js`**, en haut du fichier, dans le tableau `MEDIA`.
-L'ordre du tableau = l'ordre d'apparition dans chaque galerie.
+Les photos sont posées dans des **cartes blanches** : image arrondie, légende
+« MALILOG EXPO 2027 », pastille `PHOTO` et bouton d'agrandissement. Chaque carte a
+**deux faces** : la photo devant, son numéro derrière. Quand l'hélice tourne, l'image
+s'efface et le grand chiffre apparaît dans le fond — c'est ce qui donne la profondeur.
+Les vidéos reprennent exactement la même carte (pastille `VIDÉO`, bouton de lecture et
+durée sur la vignette). Un **rail vertical à gauche** indique la position dans la galerie ;
+on peut aussi le glisser pour parcourir.
+
+### Page dédiée : `galerie.html`
+
+Le lien **« Voir toute la galerie »** (en haut à droite de la section) ouvre une page
+complète :
+
+- les 76 photographies en **mosaïque** (4 colonnes sur ordinateur, 2 sur mobile) ;
+- les vidéos dans un **rail horizontal** (glisser, flèches, clavier) ;
+- la même visionneuse plein écran, avec un **lien direct** par média
+  (`galerie.html#photo-12`, `galerie.html#video-2`).
+
+### Le catalogue : un seul fichier
+
+Tout se passe dans **`assets/js/media.js`**, dans le tableau `MLX_MEDIA`. Il est partagé
+par l'accueil (`assets/js/gallery.js`) et par la page galerie
+(`assets/js/galerie-page.js`). L'ordre du tableau = l'ordre d'apparition partout.
 
 **Une photo** (fichier dans `img/galerie/`) :
 ```js
 { t: 'p', s: 'img/galerie/photo-01.jpg' }
 ```
 
-**Une vidéo** — MP4 hébergé (lecteur natif, **aucune marque**) :
+**Une vidéo** — Vimeo (recommandé : aucune bande passante serveur) :
 ```js
-{ t: 'v', f: 'img/galerie/video-01.mp4', s: 'img/galerie/video-01.jpg', d: '04:12' }
-```
-
-**Une vidéo** — Vimeo (lecteur premium, sans publicité) :
-```js
-{ t: 'v', vi: 'ID_VIMEO', s: 'img/galerie/video-01.jpg', d: '04:12' }
-```
-
-**Une vidéo** — YouTube (gratuit, illimité, mais logo et suggestions visibles) :
-```js
-{ t: 'v', y: 'ID_YOUTUBE', s: 'img/galerie/video-01.jpg', d: '04:12' }
+{ t: 'v', vi: 'ID_VIMEO', s: 'img/galerie/video-01.jpg', d: '29:50' }
 ```
 - `s` : la photo, ou la vignette de la vidéo. C'est le seul visuel affiché.
-- `f` : chemin du fichier MP4 servi par le site.
 - `vi` : identifiant Vimeo (le nombre dans `vimeo.com/123456789`).
-- `y` : identifiant YouTube (partie après `youtu.be/` ou `v=`).
-- Un seul des trois. Priorité : `f` > `vi` > `y`.
+- `f` : à défaut, chemin d'un MP4 servi par le site (déconseillé : consomme le trafic).
 - `d` : durée affichée sur la vignette (facultatif).
 - `c` : description pour l'accessibilité uniquement (facultatif, jamais affichée).
 
-> **Photos** : JPEG/WebP ≤ 1600 px de large, ~150 Ko. Les cartes sont recadrées en 4:3 ;
-> prévoir un cadrage central.
-> **Vignettes vidéo** : même poids qu'une photo (16:9 conseillé). Sans vignette, l'anneau
-> affiche une tuile « À venir ».
-> **Vidéos MP4** : 720p H.264 + AAC, ~1,2 Mb/s (≈ 55 Mo pour 6 min). Rien n'est téléchargé
-> avant le clic : l'anneau n'affiche que la vignette `s`.
-> **Encodage** (ffmpeg, une commande par fichier) :
-> ```
-> ffmpeg -i source.mov -vf scale=-2:720 -c:v libx264 -crf 24 -preset slow \
->   -profile:v main -movflags +faststart -c:a aac -b:a 96k video-01.mp4
-> ```
-> **Vimeo gratuit** : 3 Go seulement pour les vidéos intégrées au site. Pour 10–20 vidéos,
-> prévoir le plan Creator (50 Go).
+> **Photos** : JPEG ≤ 1280 px, ~130 Ko, qualité 82 (les 76 photos fournies pèsent 9,7 Mo).
+> **Vignettes vidéo** : 1280 px de large, ~100 Ko. Sans vignette, l'anneau affiche « À venir ».
+> **Vidéos** : hébergées sur Vimeo en visibilité « non listée ». YouTube est exclu.
 
 ### Bande passante — ce qu'il faut savoir
 
 | Poste | Poids | Chargé quand ? |
 |---|---|---|
-| Photos | ~150 Ko × 20 = **3 Mo** | à l'ouverture de la section |
-| Vignettes vidéo | ~60 Ko × 20 = **1,2 Mo** | à l'ouverture de la section |
-| Une vidéo MP4 | ~30 Mo (3 min en 720p) | **seulement au clic**, une à la fois |
+| Photos | 76 × ~130 Ko ≈ **9,7 Mo** | à l'ouverture de la section / de la page galerie (lazy loading) |
+| Vignettes vidéo | 3 × ~100 Ko ≈ **0,3 Mo** | à l'ouverture de la section / de la page galerie |
+| Vidéos | **0 Mo sur le serveur** | lecture assurée par Vimeo, au clic |
 
-Une visite complète de la galerie sans lire de vidéo ≈ **4 Mo**. Chaque lecture de vidéo
-ajoute ~30 Mo. Pour 10–20 clips, l'ensemble des fichiers pèse 0,5 à 1 Go.
+Une visite complète sans lire de vidéo ≈ **10 Mo**. Aucune vidéo ne transite par le
+serveur du site : le stockage et la diffusion sont assurés par Vimeo.
+Sur `galerie.html`, les images se chargent **au fil du défilement** : l'ouverture de la
+page ne télécharge que les premières rangées.
 
-| Plateforme | Gratuit | Marque affichée | Pour 10–20 vidéos |
+| Plateforme | Gratuit | Marque affichée | Pour 30 min de vidéo |
 |---|---|---|---|
-| **MP4 sur le site** | oui (stockage + trafic du serveur) | **aucune** | oui si disque/trafic suffisants |
-| Cloudflare R2 | 10 Go stockés, trafic sortant offert | aucune | à partir de ~1 Go, sans frais |
-| Cloudflare Stream | ~0,30 $/mois pour 60 min stockées | aucune | ~1 $/mois, très confortable |
-| Vimeo Free | 3 Go intégrables seulement | logo Vimeo | non |
-| Vimeo Creator | payant | logo masquable | oui |
-| YouTube (non répertorié) | illimité | logo + vidéos suggérées | oui, mais marque imposée |
+| **Vimeo Free** | oui (quota d'envoi hebdomadaire) | logo discret | **oui** |
+| Cloudflare R2 | 10 Go stockés, trafic sortant offert | aucune | oui, compte à créer |
+| Cloudflare Stream | ~0,30 $/mois pour 60 min stockées | aucune | oui, payant |
+| MP4 sur le site | oui (stockage + trafic du serveur) | **aucune** | déconseillé (249 Mo) |
+| YouTube | illimité | logo + vidéos suggérées | **exclu par le client** |
 
 ---
 

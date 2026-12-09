@@ -36,7 +36,7 @@
     href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,700..800;1,62..125,700..800&family=Playfair+Display:ital,wght@0,700;1,500&display=swap"
     rel="stylesheet">
   <!-- STYLES : feuille de style externalisée (Design System v3 + DELTA REFINEMENTS) -->
-  <link rel="stylesheet" href="assets/css/main.css?v=20261209">
+  <link rel="stylesheet" href="assets/css/main.css?v=20261218">
   <!-- SCHEMA.ORG : données structurées événement (SEO rich results) -->
   <script type="application/ld+json">
 {
@@ -701,10 +701,18 @@
             <div class="eye gx-eye">Conférence de lancement · Bamako</div>
             <h2 class="H2w" id="gx-title">Le salon a déjà<br>commencé.</h2>
           </div>
-          <div class="gx-meta">
-            <div class="gx-stat"><b data-gx-count="p">0</b><span>photographies</span></div>
-            <div class="gx-stat"><b data-gx-count="v">0</b><span>vidéos</span></div>
-            <div class="gx-stat"><b>2026</b><span>Bamako · Mali</span></div>
+          <div class="gx-head-r">
+            <div class="gx-meta">
+              <div class="gx-stat"><b data-gx-count="p">0</b><span>photographies</span></div>
+              <div class="gx-stat"><b data-gx-count="v">0</b><span>vidéos</span></div>
+              <div class="gx-stat"><b>2026</b><span>Bamako · Mali</span></div>
+            </div>
+            <a class="gx-more" href="galerie.html">
+              Voir toute la galerie
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 8h10M9 4l4 4-4 4" />
+              </svg>
+            </a>
           </div>
         </div>
       </div>
@@ -730,6 +738,12 @@
         <div class="gx-helix" id="gxHelix" tabindex="0" role="group"
           aria-label="Photographies de la conférence. Glissez ou utilisez les flèches du clavier.">
           <div class="gx-helix-in" id="gxHelixIn"></div>
+          <div class="gx-rail" id="gxRailP" aria-hidden="true">
+            <div class="gx-rail-track">
+              <i class="gx-rail-thumb"></i>
+              <span class="gx-rail-n">01 / 01</span>
+            </div>
+          </div>
         </div>
         <div class="W"><p class="gx-tip">Glissez pour faire tourner · cliquez pour agrandir</p></div>
       </div>
@@ -755,6 +769,12 @@
         <div class="gx-ring" id="gxRing" tabindex="0" role="group"
           aria-label="Vidéos de la conférence. Tournez l'anneau ou utilisez les flèches du clavier.">
           <div class="gx-ring-in" id="gxRingIn"></div>
+          <div class="gx-rail" id="gxRailV" aria-hidden="true">
+            <div class="gx-rail-track">
+              <i class="gx-rail-thumb"></i>
+              <span class="gx-rail-n">01 / 01</span>
+            </div>
+          </div>
         </div>
         <div class="W"><p class="gx-tip">Tournez l'anneau · cliquez pour lire</p></div>
       </div>
@@ -1363,7 +1383,8 @@
 
   <!-- SCRIPTS : comportements externalisés (assets/js/main.js) -->
   <script src="assets/js/main.js?v=20261025"></script>
-  <script src="assets/js/gallery.js?v=20261209"></script>
+  <script src="assets/js/media.js?v=20261218"></script>
+  <script src="assets/js/gallery.js?v=20261218"></script>
 
 </body>
 

@@ -1,0 +1,197 @@
+/* ══════════════════════════════════════════════════════════════
+   MLX MALILOG EXPO 2027 — PAGE GALERIE
+   Fichier : assets/css/galerie.css
+   ──────────────────────────────────────────────────────────────
+   Cette page réutilise main.css (variables, boutons, visionneuse)
+   et n'ajoute que ce qui lui est propre :
+     · bandeau d'ouverture navy
+     · mosaïque de photographies (4 colonnes / 2 sur mobile)
+     · rail horizontal de vidéos
+     · petit pied de page
+   ══════════════════════════════════════════════════════════════ */
+
+body.pg{background:var(--g1)}
+
+/* ── Barre de navigation ──
+   La page défile sur du clair : la barre reste pleine en permanence
+   (sur index.html, elle ne se remplit qu'après le hero). */
+#nav.gpn{background:rgba(11,29,53,.97);
+  -webkit-backdrop-filter:blur(16px) saturate(1.4);
+  backdrop-filter:blur(16px) saturate(1.4);
+  border-bottom:1px solid var(--nl);box-shadow:0 1px 24px rgba(0,0,0,.12)}
+.nlinks a.cur{color:#fff}
+.nlinks a.cur::before{content:"";display:inline-block;width:5px;height:5px;
+  margin:0 .5rem .1rem 0;border-radius:50%;background:var(--o);vertical-align:middle}
+.gpn-back{display:inline-flex;align-items:center;gap:.4rem;
+  font-size:.75rem;font-weight:600;letter-spacing:.04em;
+  color:rgba(255,255,255,.6);transition:color .2s var(--ease)}
+.gpn-back svg{width:14px;height:14px}
+.gpn-back:hover{color:#fff}
+
+/* ── Bandeau d'ouverture ──
+   Deux colonnes : le titre à gauche, le texte et les chiffres à droite.
+   Compact, pour laisser les images occuper l'écran. */
+.gph{position:relative;overflow:hidden;background:var(--n);color:#fff;
+  padding:calc(66px + clamp(2.2rem,4vw,3.2rem)) 0 clamp(2rem,3.5vw,2.8rem)}
+.gph::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(56% 150% at 92% -30%,rgba(232,101,26,.30),transparent 62%),
+    radial-gradient(52% 120% at -6% 130%,rgba(36,62,101,.70),transparent 70%)}
+.gph::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent 52%,rgba(11,29,53,.45))}
+.gph .W{position:relative;z-index:2}
+.gph-in{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);
+  gap:clamp(1.5rem,4vw,3.5rem);align-items:start}
+.gph .eye{color:var(--ol);margin-bottom:.8rem}
+.gph-t{font-family:var(--ff-display);font-size:clamp(2.05rem,4.6vw,3.5rem);
+  font-weight:800;font-stretch:80%;line-height:1.02;letter-spacing:-.028em}
+.gph-t em{font-style:normal;color:var(--ol)}
+.gph-side{padding-bottom:.15rem}
+.gph-l{margin:0;max-width:52ch;padding-left:1rem;
+  border-left:2px solid rgba(232,101,26,.45);
+  font-size:.9rem;line-height:1.7;color:rgba(255,255,255,.56)}
+.gph-meta{display:flex;flex-wrap:wrap;gap:2.2rem;margin-top:1.5rem}
+.gph-s b{display:block;font-family:var(--ff-display);font-size:1.9rem;font-weight:800;
+  line-height:1;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+.gph-s span{display:block;margin-top:.32rem;font-size:.6rem;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.42)}
+
+/* ── Sections ── */
+.gps{position:relative;padding:clamp(3rem,5.5vw,5rem) 0}
+.gps+.gps{border-top:1px solid rgba(11,29,53,.09)}
+.gps-h{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;
+  flex-wrap:wrap;margin-bottom:clamp(1.4rem,2.5vw,2.2rem)}
+.gplab{display:flex;align-items:center;gap:.7rem;margin-bottom:.55rem;
+  font-family:var(--ff-display);font-size:.62rem;font-weight:700;
+  letter-spacing:.24em;text-transform:uppercase;color:rgba(11,29,53,.55)}
+.gplab i{display:block;width:26px;height:1px;background:var(--o);
+  box-shadow:0 0 10px rgba(232,101,26,.6)}
+.gps-h .H2{max-width:22ch}
+.gps-note{margin:0;font-size:.72rem;line-height:1.6;
+  color:rgba(11,29,53,.45);max-width:30ch;text-align:right}
+.gps-tools{display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap;
+  justify-content:flex-end}
+@media(min-width:901px){.gps-note{white-space:nowrap}}
+
+/* ── Mosaïque de photographies ──
+   Colonnes CSS : chaque image garde son ratio naturel, les colonnes
+   se remplissent verticalement. 4 colonnes desktop, 2 sur mobile. */
+.mas{columns:4;column-gap:14px}
+.mas-i{position:relative;display:block;width:100%;margin:0 0 14px;padding:0;
+  break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;
+  border-radius:10px;overflow:hidden;background:var(--g2);cursor:zoom-in;
+  box-shadow:0 1px 2px rgba(11,29,53,.08);
+  transition:box-shadow .45s var(--ease),transform .45s var(--ease);
+  -webkit-tap-highlight-color:transparent}
+.mas-i img{display:block;width:100%;height:auto;
+  transition:transform .7s var(--ease)}
+.mas-i::after{content:"";position:absolute;inset:auto 0 0;height:42%;
+  pointer-events:none;opacity:0;transition:opacity .3s var(--ease);
+  background:linear-gradient(to top,rgba(6,17,33,.55),transparent)}
+.mas-i:hover{box-shadow:0 20px 44px -20px rgba(11,29,53,.42)}
+.mas-i:hover img{transform:scale(1.045)}
+.mas-i:hover::after{opacity:1}
+.mas-i:focus-visible{outline:2px solid var(--o);outline-offset:3px}
+
+/* Repères posés sur l'image : numéro + loupe. */
+.mas-n,.mas-o{position:absolute;z-index:2;color:#fff;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.mas-n{left:.5rem;bottom:.5rem;padding:.16rem .42rem;border-radius:3px;
+  font-family:var(--ff-display);font-size:.56rem;font-weight:700;
+  letter-spacing:.12em;background:rgba(6,17,33,.55);
+  font-variant-numeric:tabular-nums;
+  opacity:0;transform:translateY(5px)}
+.mas-o{right:.5rem;top:.5rem;width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(6,17,33,.45);
+  border:1px solid rgba(255,255,255,.4);
+  opacity:0;transform:scale(.88)}
+.mas-o svg{width:12px;height:12px}
+.mas-i:hover .mas-n,.mas-i:focus-visible .mas-n,
+.mas-i:hover .mas-o,.mas-i:focus-visible .mas-o{opacity:1;transform:none}
+
+/* ── Rail horizontal de vidéos ──
+   Déborde du conteneur jusqu'aux bords de l'écran sur mobile, reste
+   dans la largeur du site sur desktop. */
+.reel{position:relative;display:flex;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;scroll-padding-left:var(--px);
+  scrollbar-width:none;-ms-overflow-style:none;cursor:grab;
+  touch-action:pan-y;-webkit-overflow-scrolling:touch;
+  margin:0 calc(-1 * var(--px));padding:.35rem var(--px) .6rem}
+.reel::-webkit-scrollbar{display:none}
+.reel.drag{cursor:grabbing;scroll-snap-type:none}
+.reel-in{display:flex;gap:14px;width:max-content;padding:0}
+.reel.drag .reel-in{user-select:none;-webkit-user-select:none}
+
+.vcd{flex:0 0 auto;width:min(80vw,430px);scroll-snap-align:start;
+  display:block;text-align:left;padding:7px;
+  background:#fff;border:1px solid rgba(11,29,53,.08);border-radius:16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),
+  0 16px 38px -20px rgba(11,29,53,.32);
+  transition:box-shadow .35s var(--ease),border-color .35s var(--ease)}
+.vcd:hover{box-shadow:0 24px 54px -22px rgba(11,29,53,.4);
+  border-color:rgba(232,101,26,.32)}
+.vcd:focus-visible{outline:2px solid var(--o);outline-offset:3px}
+.vcd-pv{position:relative;display:block;border-radius:11px;overflow:hidden;
+  aspect-ratio:16/9;background:#0e2542}
+.vcd-pv img{display:block;width:100%;height:100%;object-fit:cover;
+  transition:transform .7s var(--ease)}
+.vcd:hover .vcd-pv img{transform:scale(1.04)}
+/* La légende, les boutons et la pastille viennent de main.css
+   (même carte blanche que la section d'accueil). */
+.vcd .gx-cap{padding:.42rem .12rem .08rem .2rem}
+.vcd:hover .gx-hc-open{color:var(--o);border-color:rgba(232,101,26,.45);
+  background:rgba(232,101,26,.06)}
+
+.reelbar{position:relative;height:2px;margin:1.1rem 0 0;
+  background:rgba(11,29,53,.12);overflow:hidden}
+.reelbar i{position:absolute;left:0;top:0;height:100%;width:25%;
+  background:var(--o);border-radius:2px;
+  transition:width .2s linear,transform .2s linear}
+
+/* ── Pied de page ── */
+.gpf{background:var(--n);color:rgba(255,255,255,.42);padding:1.5rem 0}
+.gpf .W{display:flex;align-items:center;justify-content:space-between;
+  gap:1.25rem;flex-wrap:wrap}
+.gpf img{height:26px;width:auto;opacity:.85}
+.gpf p{margin:0;font-size:.7rem;letter-spacing:.04em}
+.gpf-up{display:inline-flex;align-items:center;gap:.45rem;
+  font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(255,255,255,.6);transition:color .2s var(--ease)}
+.gpf-up svg{width:13px;height:13px;transition:transform .25s var(--ease)}
+.gpf-up:hover{color:var(--ol)}
+.gpf-up:hover svg{transform:translateY(-2px)}
+
+/* ── Adaptations ── */
+@media(max-width:900px){
+  .mas{columns:2;column-gap:11px}
+  .mas-i{margin-bottom:11px}
+  .gps-note{text-align:left;max-width:38ch}
+  .gps-tools{justify-content:flex-start}
+  .gph-in{grid-template-columns:1fr;gap:1.4rem;align-items:start}
+  .gph-l{font-size:.9rem}
+  .vcd{width:min(84vw,400px)}
+}
+@media(max-width:560px){
+  .mas{column-gap:9px}
+  .mas-i{margin-bottom:9px;border-radius:8px}
+  .gph{padding-top:calc(66px + 1.9rem)}
+  .gph-l{font-size:.85rem;padding-left:.8rem}
+  .gph-meta{gap:1.5rem;margin-top:1.2rem}
+  .gph-s b{font-size:1.5rem}
+  .gps-h .H2{font-size:1.65rem}
+  .gps-note{font-size:.68rem}
+  .gps{padding:2.6rem 0}
+  .gx-count{min-width:62px}
+  .gpf p{font-size:.66rem}
+}
+/* Sur écran tactile, pas de survol : les repères restent visibles. */
+@media(hover:none){
+  .mas-n{opacity:1;transform:none}
+  .mas-o{opacity:1;transform:none;background:rgba(6,17,33,.4)}
+  .mas-i::after{opacity:.55}
+}
+@media(prefers-reduced-motion:reduce){
+  .mas-i img,.vcd-pv img{transition:none}
+  .reelbar i{transition:none}
+}

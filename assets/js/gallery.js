@@ -6,41 +6,25 @@
      · Photographies → hélice 3D (glisser pour faire tourner)
      · Vidéos        → anneau 3D  (glisser pour faire tourner)
 
-   POUR AJOUTER UN MÉDIA : compléter le tableau MEDIA ci-dessous.
+   POUR AJOUTER UN MÉDIA : compléter le tableau de assets/js/media.js.
+   (Une seule source de vérité, partagée avec la page /galerie.html.)
 
    Photo :  { t:'p', s:'img/galerie/photo-01.jpg' }
-   Vidéo MP4 :     { t:'v', f:'img/galerie/video-01.mp4', s:'img/galerie/video-01.jpg', d:'04:12' }
    Vidéo Vimeo :   { t:'v', vi:'ID_VIMEO', s:'img/galerie/video-01.jpg', d:'04:12' }
-   Vidéo YouTube : { t:'v', y:'ID_YOUTUBE', s:'img/galerie/video-01.jpg', d:'04:12' }
 
    - s  : la photo, ou la vignette de la vidéo. C'est le seul visuel affiché.
-   - f / vi / y : source de la vidéo (un seul des trois, priorité f > vi > y).
+   - vi : identifiant Vimeo de la vidéo (les vidéos sont hébergées chez Vimeo,
+          aucune bande passante n'est consommée sur le serveur du site).
    - d  : durée affichée sur la vignette (facultatif).
    - c  : description réservée à l'accessibilité (facultatif, jamais affichée).
-   - L'ordre du tableau = l'ordre d'apparition dans les deux galeries.
+   - L'ordre du tableau = l'ordre d'apparition dans les galeries.
    ══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
-  var MEDIA = [
-    /* — Démonstration : remplacer par les photos de la conférence — */
-    { t: 'p', s: 'img/hero-logistics-corridor.jpg', c: 'Le corridor logistique Bamako–Dakar' },
-    { t: 'p', s: 'img/institutional-leadership.jpg', c: 'Autorités et institutions réunies autour du projet' },
-    { t: 'v', y: '', s: '', c: "Allocution d'ouverture — conférence de lancement", d: '04:12' },
-    { t: 'p', s: 'img/bamako-aerial-overview.jpg', c: 'Bamako, carrefour des corridors ouest-africains' },
-    { t: 'p', s: 'img/international-business-forum.jpg', c: "Forum d'affaires international" },
-    { t: 'p', s: 'img/strategic-vision.jpg', c: 'Vision 2027 : connecter le Mali au monde' },
-    { t: 'p', s: 'img/nuit-des-transporteurs.jpg', c: 'La Nuit des Transporteurs, veille du lancement' },
-    { t: 'v', y: '', s: '', c: "Table ronde — les corridors de l'AES", d: '12:38' },
-    { t: 'p', s: 'img/logistics-investment-background.jpg', c: 'Investissements et infrastructures logistiques' },
-    { t: 'p', s: 'img/regional-cooperation-network.jpg', c: 'Coopération régionale, espace AES' },
-    { t: 'p', s: 'img/infrastructure-development.jpg', c: 'Développement des infrastructures' },
-    { t: 'p', s: 'img/international-visibility.jpg', c: 'Visibilité internationale du salon' },
-    { t: 'v', y: '', s: '', c: 'Signature des partenariats fondateurs', d: '02:05' },
-    { t: 'p', s: 'img/regional-business-development.jpg', c: 'Développement économique régional' },
-    { t: 'p', s: 'img/strategic-partnerships.jpg', c: 'Partenariats stratégiques scellés à Bamako' },
-    { t: 'p', s: 'img/regional-logistics-network.jpg', c: 'Le réseau logistique régional en mouvement' }
-  ];
+  /* Le catalogue des médias vit dans assets/js/media.js : une seule
+     source de vérité, partagée avec la page /galerie.html. */
+  var MEDIA = window.MLX_MEDIA || [];
 
   var root = document.getElementById('galerie');
   if (!root) return;
@@ -73,6 +57,7 @@
     cancelAnimationFrame(obj.raf);
     var from = obj.pos;
     var t0 = 0;
+    obj.anim = true;
     function tick(now) {
       if (!t0) t0 = now;
       var p = Math.min(1, (now - t0) / ms);
@@ -80,8 +65,62 @@
       obj.pos = from + (target - from) * e;
       render();
       if (p < 1) obj.raf = requestAnimationFrame(tick);
+      else obj.anim = false;
     }
     obj.raf = requestAnimationFrame(tick);
+  }
+
+  /* ── Rail de position (gauche) : glisser pour parcourir ── */
+  function railSync(state) {
+    if (!state.railEl) return;
+    var n = state.items.length;
+    var ratio = n > 1 ? state.active / (n - 1) : 0;
+    var pct = (ratio * 100).toFixed(2) + '%';
+    state.railThumb.style.top = pct;
+    state.railNum.style.top = pct;
+    state.railNum.textContent = pad(state.active + 1) + ' / ' + pad(n);
+  }
+
+  function railBind(railEl, state, render) {
+    if (!railEl) return;
+    var track = railEl.querySelector('.gx-rail-track');
+    var thumb = railEl.querySelector('.gx-rail-thumb');
+    var num = railEl.querySelector('.gx-rail-n');
+    if (!track || !thumb || !num) return;
+    state.railEl = railEl;
+    state.railThumb = thumb;
+    state.railNum = num;
+    var pid = null;
+
+    function seek(e) {
+      var r = track.getBoundingClientRect();
+      var ratio = clamp((e.clientY - r.top) / r.height, 0, 1);
+      var n = state.items.length;
+      state.pos = ratio * Math.max(0, n - 1);
+      render();
+    }
+
+    railEl.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      pid = e.pointerId;
+      railEl.classList.add('drag');
+      try { railEl.setPointerCapture(pid); } catch (err) { }
+      seek(e);
+    });
+    railEl.addEventListener('pointermove', function (e) {
+      if (pid !== e.pointerId) return;
+      seek(e);
+    });
+    function end(e) {
+      if (pid !== e.pointerId) return;
+      pid = null;
+      railEl.classList.remove('drag');
+      try { railEl.releasePointerCapture(e.pointerId); } catch (err) { }
+      slide(state, Math.round(state.pos), render, 300);
+    }
+    railEl.addEventListener('pointerup', end);
+    railEl.addEventListener('pointercancel', end);
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -95,19 +134,23 @@
   var numP = document.getElementById('gxNumP');
 
   var HX = {
-    pos: 0, active: 0, step: 44, dy: 88, r: 340, cw: 290,
+    pos: 0, active: 0, step: 40, dy: 60, r: 420, cw: 300, ch: 225, vis: 9,
     items: [], drag: null, raf: 0, moved: 0
   };
 
   function hMeasure() {
     if (!helixEl) return;
     var w = helixEl.clientWidth || 1000;
-    var h = helixEl.clientHeight || 480;
     var m = w < 720;
-    HX.step = m ? 40 : 50;
-    HX.dy = m ? Math.min(150, h * 0.34) : Math.min(185, h * 0.31);
-    HX.r = Math.min(w * (m ? 0.78 : 0.40), m ? 310 : 420);
-    HX.cw = Math.min(w * (m ? 0.56 : 0.30), m ? 230 : 330);
+    /* Cartes en 4:3 : l'image occupe toute la face avant. */
+    HX.cw = Math.min(w * (m ? 0.52 : 0.27), m ? 220 : 310);
+    HX.ch = HX.cw * 0.75;
+    /* Un cran = 40° : neuf cartes font le tour, comme la référence.
+       Sur mobile, un rayon plus large évite que les cartes se chevauchent. */
+    HX.step = m ? 38 : 40;
+    HX.vis = Math.min(PHOTOS.length, 9);
+    HX.r = HX.cw * 1.45;
+    HX.dy = HX.ch * (m ? 0.36 : 0.26);
   }
 
   function buildHelix() {
@@ -115,23 +158,40 @@
     var html = '';
     for (var i = 0; i < PHOTOS.length; i++) {
       var m = PHOTOS[i];
-      html += '<button type="button" class="gx-hc" data-i="' + i + '"'
+      html += '<div class="gx-hc" data-i="' + i + '" role="button" tabindex="-1"'
         + ' aria-label="Photo ' + (i + 1) + ' sur ' + PHOTOS.length + ', agrandir">'
+        + '<div class="gx-f gx-fr">'
+        + '<span class="gx-pv">'
         + (m.s ? '<img src="' + esc(m.s) + '" alt="" loading="lazy" decoding="async">' : '')
-        + '<span class="gx-hc-n">' + pad(i + 1) + '</span>'
-        + '</button>';
+        + '</span>'
+        + '<span class="gx-cap">'
+        + '<b>MALILOG EXPO 2027</b><em>PHOTO</em>'
+        + '<span class="gx-hc-open" aria-hidden="true">'
+        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"'
+        + ' stroke-linecap="round" stroke-linejoin="round">'
+        + '<path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg>'
+        + '</span></span></div>'
+        + '<div class="gx-f gx-bk" aria-hidden="true">'
+        + '<span class="gx-bk-k">MLX · MALILOG</span>'
+        + '<b class="gx-bk-n">' + pad(i + 1) + '</b>'
+        + '</div></div>';
     }
     helixIn.innerHTML = html;
     HX.items = Array.prototype.slice.call(helixIn.children);
+    for (var j = 0; j < HX.items.length; j++) {
+      var it = HX.items[j];
+      it.__fr = it.firstElementChild;
+      it.__bk = it.lastElementChild;
+      it.__num = it.__bk.lastElementChild;
+    }
   }
 
   function renderHelix() {
     var n = PHOTOS.length;
     if (!n || !helixEl) return;
-    var h = helixEl.clientHeight || 480;
-    var half = h / 2;
-    var mt = -(HX.cw * 0.75) / 2; /* cartes en 4:3 */
-    var i, el, k, a, rad, x, z, y, front, vf, op, blur;
+    var half = (helixEl.clientHeight || 480) / 2;
+    var lim = HX.vis / 2;            /* demi-tour visible de l'hélice */
+    var i, el, k, a, rad, c, x, z, y, fop, bop, vf, edge, s;
 
     HX.active = ((Math.round(HX.pos) % n) + n) % n;
 
@@ -139,40 +199,42 @@
       el = HX.items[i];
       if (!el) continue;
       k = wrap(i - HX.pos, n);
-      if (Math.abs(k) > n / 2 - 0.6) {
-        el.style.opacity = '0';
+      if (Math.abs(k) > lim) {
         el.style.visibility = 'hidden';
+        el.__fr.style.opacity = '0';
+        el.__bk.style.opacity = '0';
         continue;
       }
 
       a = k * HX.step;
       rad = a * Math.PI / 180;
+      c = Math.cos(rad);
       x = Math.sin(rad) * HX.r;
-      z = Math.cos(rad) * HX.r - HX.r;
+      z = c * HX.r - HX.r;
       y = k * HX.dy;
-      front = (Math.cos(rad) + 1) / 2;                 /* 1 devant, 0 derrière */
-      vf = 1 - clamp((Math.abs(y) - half * 0.70) / (half * 0.55), 0, 1);
-      op = (0.20 + 0.80 * Math.pow(front, 1.7)) * vf;
-      blur = (1 - front) * 2.6;
+      /* Deux faces : l'image jusqu'à 90°, puis le numéro au dos.
+         C'est ce qui donne les grands chiffres dans le fond. */
+      edge = clamp((lim - Math.abs(k)) / 0.5, 0, 1);
+      vf = 1 - clamp((Math.abs(y) - half * 0.80) / (half * 0.45), 0, 1);
+      fop = Math.max(0, c) * edge * vf;
+      bop = Math.max(0, -c) * 0.46 * edge * vf;
+      s = 1 + 0.06 * Math.pow(Math.max(0, 1 - Math.abs(k)), 1.5);
 
       el.style.width = HX.cw + 'px';
+      el.style.height = HX.ch + 'px';
       el.style.marginLeft = (-HX.cw / 2) + 'px';
-      el.style.marginTop = mt + 'px';
+      el.style.marginTop = (-HX.ch / 2) + 'px';
       el.style.visibility = 'visible';
       el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,'
-        + z.toFixed(1) + 'px) rotateY(' + a.toFixed(1) + 'deg)';
-      el.style.opacity = op.toFixed(3);
-      el.style.zIndex = String(1000 + Math.round(z));
+        + z.toFixed(1) + 'px) rotateY(' + a.toFixed(1) + 'deg) scale(' + s.toFixed(3) + ')';
+      el.__fr.style.opacity = fop.toFixed(3);
+      el.__bk.style.opacity = bop.toFixed(3);
+      el.__num.style.fontSize = Math.round(HX.cw * 0.28) + 'px';
       el.classList.toggle('on', Math.abs(k) < 0.5);
-      /* Le flou va sur l'image : un filtre sur la carte casserait
-         le tri des plans en 3D (la carte du dessus passerait derrière). */
-      var im = el.firstElementChild;
-      if (im && im.tagName === 'IMG') {
-        im.style.filter = blur > 0.25 ? 'blur(' + blur.toFixed(1) + 'px)' : 'none';
-      }
     }
 
     if (numP) numP.textContent = pad(HX.active + 1) + ' / ' + pad(n);
+    railSync(HX);
   }
 
   function hStep(d) {
@@ -182,7 +244,7 @@
   if (helixEl) {
     helixEl.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      HX.drag = { x: e.clientX, p: HX.pos };
+      HX.drag = { x: e.clientX, p: HX.pos, id: e.pointerId };
       HX.moved = 0;
       helixEl.classList.add('drag');
       try { helixEl.setPointerCapture(e.pointerId); } catch (err) { }
@@ -192,35 +254,82 @@
       if (!HX.drag) return;
       var dx = e.clientX - HX.drag.x;
       HX.moved = Math.max(HX.moved, Math.abs(dx));
-      HX.pos = HX.drag.p - dx / (HX.dy * 0.75);
+      HX.pos = HX.drag.p - dx / (HX.cw * 0.55);
       renderHelix();
     });
 
-    function hRelease() {
+    function hRelease(e, open) {
       if (!HX.drag) return;
+      var tap = HX.moved <= 8;
+      var d = HX.drag;
+      try { helixEl.releasePointerCapture(d.id); } catch (err) { }
       HX.drag = null;
       helixEl.classList.remove('drag');
       slide(HX, Math.round(HX.pos), renderHelix, 420);
+      /* Le clic est traité ici : la capture du pointeur peut rediriger
+         l'événement click vers le conteneur et perdre la carte visée. */
+      if (open && tap && e && e.clientX != null) {
+        var hit = document.elementFromPoint(e.clientX, e.clientY);
+        var card = hit && hit.closest ? hit.closest('.gx-hc') : null;
+        if (card && helixEl.contains(card)) {
+          HX.moved = 99;
+          openLB(PHOTOS, Number(card.getAttribute('data-i')));
+        }
+      }
     }
-    helixEl.addEventListener('pointerup', hRelease);
-    helixEl.addEventListener('pointercancel', hRelease);
+    helixEl.addEventListener('pointerup', function (e) { hRelease(e, true); });
+    helixEl.addEventListener('pointercancel', function (e) { hRelease(e, false); });
 
     helixEl.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); hStep(1); }
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); hStep(-1); }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); AUTO.until = Date.now() + 9000; hStep(1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); AUTO.until = Date.now() + 9000; hStep(-1); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLB(PHOTOS, HX.active); }
     });
 
     helixEl.addEventListener('click', function (e) {
       var b = e.target.closest('.gx-hc');
-      if (!b || HX.moved > 8) return;
+      if (!b || HX.moved > 8) { HX.moved = 0; return; }
+      HX.moved = 0;
       openLB(PHOTOS, Number(b.getAttribute('data-i')));
+    });
+  }
+
+  /* ── Défilement automatique de l'hélice ──
+     Une carte toutes les ~4,2 s. Le mouvement se met en veille dès que le
+     visiteur touche, survole ou pilote l'hélice, et reprend après 9 s de
+     calme. Il s'arrête aussi hors écran, onglet caché, visionneuse
+     ouverte, et si le visiteur a demandé à réduire les animations. */
+  var AUTO = { hover: false, until: 0, visible: true, reduce: false };
+  try { AUTO.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (err) { }
+
+  function autoTick() {
+    if (AUTO.reduce || AUTO.hover || Date.now() < AUTO.until) return;
+    if (document.hidden || !AUTO.visible || HX.drag || HX.anim) return;
+    if (lb && !lb.hidden) return;
+    hStep(1);
+  }
+
+  if (helixEl && !AUTO.reduce) {
+    setInterval(autoTick, 4200);
+    helixEl.addEventListener('pointerdown', function () { AUTO.until = Date.now() + 9000; });
+    helixEl.addEventListener('wheel', function () { AUTO.until = Date.now() + 6000; }, { passive: true });
+    helixEl.addEventListener('mouseenter', function () { AUTO.hover = true; });
+    helixEl.addEventListener('mouseleave', function () { AUTO.hover = false; });
+    helixEl.addEventListener('focusin', function () { AUTO.until = Date.now() + 9000; });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        AUTO.visible = entries[0].isIntersecting;
+      }, { threshold: 0.2 }).observe(helixEl);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) AUTO.until = Date.now() + 2500;
     });
   }
 
   var prevP = document.getElementById('gxPrevP');
   var nextP = document.getElementById('gxNextP');
-  if (prevP) prevP.addEventListener('click', function () { hStep(-1); });
-  if (nextP) nextP.addEventListener('click', function () { hStep(1); });
+  if (prevP) prevP.addEventListener('click', function () { AUTO.until = Date.now() + 9000; hStep(-1); });
+  if (nextP) nextP.addEventListener('click', function () { AUTO.until = Date.now() + 9000; hStep(1); });
 
   /* ══════════════════════════════════════════════════════════
      2. ANNEAU — VIDÉOS
@@ -233,7 +342,7 @@
   var numV = document.getElementById('gxNumV');
 
   var RG = {
-    pos: 0, active: 0, step: 30, r: 560, cw: 300,
+    pos: 0, active: 0, step: 30, r: 560, cw: 300, ch: 190,
     items: [], drag: null, raf: 0, moved: 0
   };
 
@@ -243,6 +352,8 @@
     var m = w < 720;
     var n = Math.max(VIDEOS.length, 1);
     RG.cw = Math.min(w * (m ? 0.56 : 0.26), m ? 230 : 320);
+    /* Carte vidéo : image 16:9 dans un cadre blanc + ligne de légende. */
+    RG.ch = RG.cw * 0.695;
     RG.step = Math.min(360 / Math.max(n, 3), m ? 34 : 42);
     RG.r = clamp((RG.cw * 1.18) / (2 * Math.sin((RG.step / 2) * Math.PI / 180)), 380, 1300);
   }
@@ -252,25 +363,43 @@
     var html = '';
     for (var i = 0; i < VIDEOS.length; i++) {
       var m = VIDEOS[i];
-      html += '<button type="button" class="gx-vc' + (m.s ? '' : ' gx-vc-empty') + '"'
-        + ' data-i="' + i + '" aria-label="Vidéo ' + (i + 1) + ' sur ' + VIDEOS.length + ', lire">'
+      html += '<div class="gx-vc' + (m.s ? '' : ' gx-vc-empty') + '" data-i="' + i + '"'
+        + ' role="button" tabindex="-1" aria-label="Vidéo ' + (i + 1) + ' sur ' + VIDEOS.length + ', lire">'
+        + '<div class="gx-f gx-vf">'
+        + '<span class="gx-pv">'
         + (m.s ? '<img src="' + esc(m.s) + '" alt="" loading="lazy" decoding="async">' : '')
         + '<span class="gx-vpl"><span>'
         + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
         + '</span></span>'
         + (m.d ? '<span class="gx-vd">' + esc(m.d) + '</span>' : '')
-        + (m.s ? '' : '<span class="gx-vempty">À venir</span>')
-        + '</button>';
+        + '</span>'
+        + '<span class="gx-cap">'
+        + '<b>MALILOG EXPO 2027</b><em>VIDÉO</em>'
+        + '<span class="gx-hc-open" aria-hidden="true">'
+        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"'
+        + ' stroke-linecap="round" stroke-linejoin="round">'
+        + '<path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg>'
+        + '</span></span></div>'
+        + '<div class="gx-f gx-vb" aria-hidden="true">'
+        + '<span class="gx-bk-k">MLX · MALILOG</span>'
+        + '<b class="gx-bk-n">' + pad(i + 1) + '</b>'
+        + '</div></div>';
     }
     ringIn.innerHTML = html;
     RG.items = Array.prototype.slice.call(ringIn.children);
+    for (var j = 0; j < RG.items.length; j++) {
+      var it = RG.items[j];
+      it.__fr = it.firstElementChild;
+      it.__bk = it.lastElementChild;
+      it.__num = it.__bk.lastElementChild;
+    }
   }
 
   function renderRing() {
     var n = VIDEOS.length;
     if (!n || !ringEl) return;
-    var mt = -(RG.cw * 9 / 16) / 2;
-    var i, el, k, a, rad, x, z, front, op, blur;
+    var lim = 180 / RG.step;         /* demi-tour de l'anneau */
+    var i, el, k, a, rad, c, x, z, fop, bop, edge;
 
     RG.active = ((Math.round(RG.pos) % n) + n) % n;
 
@@ -278,36 +407,38 @@
       el = RG.items[i];
       if (!el) continue;
       k = wrap(i - RG.pos, n);
-      if (Math.abs(k) > 4.6) {
-        el.style.opacity = '0';
+      if (Math.abs(k) > lim) {
         el.style.visibility = 'hidden';
+        el.__fr.style.opacity = '0';
+        el.__bk.style.opacity = '0';
         continue;
       }
 
       a = k * RG.step;
       rad = a * Math.PI / 180;
+      c = Math.cos(rad);
       x = Math.sin(rad) * RG.r;
-      z = Math.cos(rad) * RG.r - RG.r;
-      front = (Math.cos(rad) + 1) / 2;
-      op = 0.14 + 0.86 * Math.pow(front, 1.9);
-      blur = (1 - front) * 1.8;
+      z = c * RG.r - RG.r;
+      edge = clamp((lim - Math.abs(k)) / 0.5, 0, 1);
+      /* La vignette s'efface en tournant, le numéro apparaît au dos. */
+      fop = Math.max(0, c) * edge;
+      bop = Math.max(0, -c) * 0.46 * edge;
 
       el.style.width = RG.cw + 'px';
+      el.style.height = RG.ch + 'px';
       el.style.marginLeft = (-RG.cw / 2) + 'px';
-      el.style.marginTop = mt + 'px';
+      el.style.marginTop = (-RG.ch / 2) + 'px';
       el.style.visibility = 'visible';
       el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,' + z.toFixed(1) + 'px)'
         + ' rotateY(' + a.toFixed(1) + 'deg)';
-      el.style.opacity = op.toFixed(3);
-      el.style.zIndex = String(1000 + Math.round(z));
+      el.__fr.style.opacity = fop.toFixed(3);
+      el.__bk.style.opacity = bop.toFixed(3);
+      el.__num.style.fontSize = Math.round(RG.cw * 0.26) + 'px';
       el.classList.toggle('on', Math.abs(k) < 0.5);
-      var im = el.firstElementChild;
-      if (im && im.tagName === 'IMG') {
-        im.style.filter = blur > 0.25 ? 'blur(' + blur.toFixed(1) + 'px)' : 'none';
-      }
     }
 
     if (numV) numV.textContent = pad(RG.active + 1) + ' / ' + pad(n);
+    railSync(RG);
   }
 
   function rStep(d) {
@@ -317,7 +448,7 @@
   if (ringEl) {
     ringEl.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      RG.drag = { x: e.clientX, p: RG.pos };
+      RG.drag = { x: e.clientX, p: RG.pos, id: e.pointerId };
       RG.moved = 0;
       ringEl.classList.add('drag');
       try { ringEl.setPointerCapture(e.pointerId); } catch (err) { }
@@ -331,23 +462,36 @@
       renderRing();
     });
 
-    function rRelease() {
+    function rRelease(e, open) {
       if (!RG.drag) return;
+      var tap = RG.moved <= 8;
+      var d = RG.drag;
+      try { ringEl.releasePointerCapture(d.id); } catch (err) { }
       RG.drag = null;
       ringEl.classList.remove('drag');
       slide(RG, Math.round(RG.pos), renderRing, 480);
+      if (open && tap && e && e.clientX != null) {
+        var hit = document.elementFromPoint(e.clientX, e.clientY);
+        var card = hit && hit.closest ? hit.closest('.gx-vc') : null;
+        if (card && ringEl.contains(card)) {
+          RG.moved = 99;
+          openLB(VIDEOS, Number(card.getAttribute('data-i')));
+        }
+      }
     }
-    ringEl.addEventListener('pointerup', rRelease);
-    ringEl.addEventListener('pointercancel', rRelease);
+    ringEl.addEventListener('pointerup', function (e) { rRelease(e, true); });
+    ringEl.addEventListener('pointercancel', function (e) { rRelease(e, false); });
 
     ringEl.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); rStep(1); }
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); rStep(-1); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLB(VIDEOS, RG.active); }
     });
 
     ringEl.addEventListener('click', function (e) {
       var b = e.target.closest('.gx-vc');
-      if (!b || RG.moved > 8) return;
+      if (!b || RG.moved > 8) { RG.moved = 0; return; }
+      RG.moved = 0;
       openLB(VIDEOS, Number(b.getAttribute('data-i')));
     });
   }
@@ -514,6 +658,8 @@
 
   buildHelix();
   buildRing();
+  railBind(document.getElementById('gxRailP'), HX, renderHelix);
+  railBind(document.getElementById('gxRailV'), RG, renderRing);
   layout();
 
   var rz;
